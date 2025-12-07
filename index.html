@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Rasca y Gana</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f3f3f3;
+    }
+    #card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      margin: auto;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="card">
+    <h2>Rasca y Gana</h2>
+    <div id="resultado">Cargando...</div>
+  </div>
+
+  <script>
+    // Detectar código en la URL
+    const params = new URLSearchParams(window.location.search);
+    const codigo = params.get("codigo");
+
+    if (!codigo) {
+      document.getElementById("resultado").innerHTML =
+        "Falta el parámetro <b>?codigo=XXXXX</b> en la URL.";
+    } else {
+
+      const apiUrl =
+        "https://script.google.com/macros/s/AKfycbxUh0FJSRWIff98JCnr9mKlzFdu0i_4-4rIqX7ByMNl5gitXuS7j8QMvdoURi9nXL-2/exec?codigo="
+        + codigo;
+
+      fetch(apiUrl)
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) {
+            document.getElementById("resultado").innerHTML = "❌ " + data.error;
+          } else {
+            document.getElementById("resultado").innerHTML = `
+              <p><b>Código:</b> ${data.codigo}</p>
+              <p><b>Premio:</b> ${data.premio}</p>
+              <p><b>Estado:</b> ${data.canjeado}</p>
+            `;
+          }
+        })
+        .catch(err => {
+          document.getElementById("resultado").innerHTML =
+            "Error al conectar con el servidor.";
+        });
+    }
+  </script>
+
+</body>
+</html>
